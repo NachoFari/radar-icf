@@ -1617,19 +1617,15 @@ function buildTabs(){{
   const favCount = viewItems.filter(o=>favs.has(o.id)).length;
   let defs = [];
   if(state.view==="practicas"){{
-    const nachoCount = (NACHO_SELECTION.practicas || []).length;
     defs = [
       ["all","Todas las Prácticas", viewItems.length],
-      ["nacho","🦊 Nacho Selection", nachoCount],
       ["prof","Práctica Profesional", viewItems.filter(o=>o.kind.includes("prof")).length],
       ["ind","Práctica Industrial", viewItems.filter(o=>o.kind.includes("ind")).length],
       ["fav","⭐ Favoritos", favCount]
     ];
   }} else if(state.view==="becas"){{
-    const nachoCount = (NACHO_SELECTION.becas || []).length;
     defs = [
       ["all","Todas las Becas y Fondos", viewItems.length],
-      ["nacho","🦊 Nacho Selection", nachoCount],
       ["fav","⭐ Favoritos", favCount]
     ];
   }} else if(state.view==="descuentos"){{
