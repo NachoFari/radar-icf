@@ -1,0 +1,46 @@
+{
+  "practicas": [
+    {
+      "name": "Prácticas en Observatorio ALMA (Radioastronomía)",
+      "reason": "Astronomía e instrumentación de frontera mundial en el norte de Chile."
+    },
+    {
+      "name": "CCTVal — Centro Científico Tecnológico de Valparaíso",
+      "reason": "I+D de élite en física de partículas, detectores e ingeniería en la USM."
+    },
+    {
+      "name": "SeQure Quantum (Criptografía Cuántica & QRNG)",
+      "reason": "Deep Tech chileno real en óptica cuántica, fotónica y hardware."
+    },
+    {
+      "name": "Tu Práctica es Central — Banco Central de Chile",
+      "reason": "Top nacional en modelamiento cuantitativo, datos y econofísica."
+    },
+    {
+      "name": "Codelco — Programa Corporativo de Prácticas y Memorias",
+      "reason": "Referencia n.º 1 para Práctica Industrial en minería, energía y procesos."
+    }
+  ],
+  "becas": [
+    {
+      "name": "CERN Summer Student Programme (Non-Member States Track)",
+      "reason": "La experiencia cumbre en física de partículas y computación científica en Ginebra."
+    },
+    {
+      "name": "Student Summer Research Fellowship (SSRF)",
+      "reason": "ETH Zürich 100% financiado (CHF 1.750/mes + pasajes) — ¡cierra el 16 de diciembre!"
+    },
+    {
+      "name": "LIGO SURF — Summer Undergraduate Research Fellowship en Ondas Gravitacionales",
+      "reason": "Investigación en Caltech/LIGO con estipendio completo (~$8.110 USD) + viaje."
+    },
+    {
+      "name": "IQC Waterloo — USEQIP (Undergraduate School on Experimental Quantum Information Processing) & URA",
+      "reason": "Escuela experimental + pasantía remunerada en computación cuántica (Canadá)."
+    },
+    {
+      "name": "OIST Research Internship Program",
+      "reason": "Pasantía pagada en Japón (2.400 JPY/día + pasajes + alojamiento) en física y ciencia."
+    }
+  ]
+}

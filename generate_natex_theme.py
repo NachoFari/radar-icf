@@ -5,8 +5,12 @@ import datetime
 with open(r'C:\Users\Nacho\.gemini\antigravity\scratch\radar-icf-usm\data\data.json', encoding='utf-8') as f:
     data = json.load(f)
 
+with open(r'C:\Users\Nacho\.gemini\antigravity\scratch\radar-icf-usm\data\nacho_selection.json', encoding='utf-8') as f:
+    nacho_selection = json.load(f)
+
 print(f"Loaded {len(data)} items for HTML generation.")
 data_json_str = json.dumps(data, ensure_ascii=False)
+nacho_sel_str = json.dumps(nacho_selection, ensure_ascii=False)
 
 MESES = [
     "enero", "febrero", "marzo", "abril", "mayo", "junio",
@@ -862,6 +866,116 @@ html_content = f"""<!doctype html>
   .modal p, .modal li {{ font-size: .88rem; color: var(--muted); line-height: 1.55 }}
   .modal ul {{ padding-left: 20px; margin: 6px 0 }}
   
+  /* Nacho Selection Showcase */
+  .nacho-sel-box {{
+    background: linear-gradient(135deg, rgba(255, 107, 53, 0.08), rgba(251, 191, 36, 0.04));
+    border: 1px solid rgba(255, 107, 53, 0.34);
+    border-radius: 16px;
+    padding: 16px;
+    margin: 12px 0 18px;
+    min-width: 0;
+  }}
+  .nacho-sel-head {{
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+  }}
+  .nacho-sel-title {{
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: .95rem;
+    font-weight: 800;
+    color: #fff;
+  }}
+  .nacho-sel-title small {{
+    font-size: .74rem;
+    font-weight: 600;
+    color: #ff9b6a;
+  }}
+  .nacho-sel-toggle {{
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid var(--border2);
+    color: var(--muted);
+    font-size: .74rem;
+    font-weight: 700;
+    padding: 5px 11px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: all .15s ease;
+  }}
+  .nacho-sel-toggle:hover {{
+    color: #fff;
+    border-color: var(--accent);
+  }}
+  .nacho-sel-grid {{
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 215px), 1fr));
+    gap: 10px;
+  }}
+  .nacho-pick {{
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    min-width: 0;
+    transition: border-color .15s ease, transform .15s ease;
+  }}
+  .nacho-pick:hover {{
+    border-color: var(--accent);
+    transform: translateY(-2px);
+  }}
+  .nacho-pick-top {{
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 6px;
+  }}
+  .nacho-pick-name {{
+    font-size: .85rem;
+    font-weight: 750;
+    color: #fff;
+    line-height: 1.28;
+    overflow-wrap: anywhere;
+  }}
+  .nacho-pick-org {{
+    font-size: .72rem;
+    color: var(--muted);
+    margin-top: 2px;
+  }}
+  .nacho-pick-reason {{
+    font-size: .76rem;
+    color: #ffd0b8;
+    line-height: 1.35;
+    background: rgba(255, 107, 53, 0.08);
+    border-left: 2px solid var(--accent);
+    padding: 5px 8px;
+    border-radius: 0 6px 6px 0;
+    overflow-wrap: anywhere;
+  }}
+  .nacho-pick-foot {{
+    display: flex;
+    gap: 6px;
+    margin-top: auto;
+    padding-top: 4px;
+    align-items: center;
+  }}
+  .nacho-pick-foot .lnk.apply {{
+    padding: 6px 10px;
+    font-size: .74rem;
+  }}
+  .nacho-pick-foot .star {{
+    width: 30px;
+    height: 30px;
+    font-size: .9rem;
+  }}
+
   /* Expired Section ("Ya vencieron") */
   .expired-section {{
     margin-top: 22px;
@@ -1285,6 +1399,18 @@ html_content = f"""<!doctype html>
     </div>
   </div>
 
+  <section class="nacho-sel-box" id="nachoSelectionSection" style="display:none">
+    <div class="nacho-sel-head">
+      <div class="nacho-sel-title">
+        <img src="assets/fox-avatar.png" onerror="this.src='https://nachofari.github.io/assets/img/fox-avatar.png'" class="fox-icon-mini" alt="fox">
+        <span id="nachoSelHeading">Nacho Selection · Top 5 Recomendadas</span>
+        <small id="nachoSelSub">Curadas a mano</small>
+      </div>
+      <button type="button" class="nacho-sel-toggle" id="nachoSelToggle" aria-expanded="true">Ocultar ▴</button>
+    </div>
+    <div class="nacho-sel-grid" id="nachoSelGrid"></div>
+  </section>
+
   <div class="grid" id="grid"></div>
   <div class="empty" id="empty">Sin resultados con los filtros actuales en esta ventana.</div>
 
@@ -1414,6 +1540,7 @@ html_content = f"""<!doctype html>
 <script>
 const EDITION = "{hoy.isoformat()}";
 const DATA = {data_json_str};
+const NACHO_SELECTION = {nacho_sel_str};
 
 const today = new Date(); today.setHours(0,0,0,0);
 const fmt = new Intl.DateTimeFormat("es-CL", {{day:"numeric", month:"short", year:"numeric"}});
@@ -1490,15 +1617,19 @@ function buildTabs(){{
   const favCount = viewItems.filter(o=>favs.has(o.id)).length;
   let defs = [];
   if(state.view==="practicas"){{
+    const nachoCount = (NACHO_SELECTION.practicas || []).length;
     defs = [
       ["all","Todas las Prácticas", viewItems.length],
+      ["nacho","🦊 Nacho Selection", nachoCount],
       ["prof","Práctica Profesional", viewItems.filter(o=>o.kind.includes("prof")).length],
       ["ind","Práctica Industrial", viewItems.filter(o=>o.kind.includes("ind")).length],
       ["fav","⭐ Favoritos", favCount]
     ];
   }} else if(state.view==="becas"){{
+    const nachoCount = (NACHO_SELECTION.becas || []).length;
     defs = [
       ["all","Todas las Becas y Fondos", viewItems.length],
+      ["nacho","🦊 Nacho Selection", nachoCount],
       ["fav","⭐ Favoritos", favCount]
     ];
   }} else if(state.view==="descuentos"){{
@@ -1610,6 +1741,9 @@ function match(o){{
   if(!belongsToView(o, state.view)) return false;
   if(state.subKind==="fav"){{
     if(!favs.has(o.id)) return false;
+  }} else if(state.subKind==="nacho"){{
+    const selList = (NACHO_SELECTION[state.view] || []).map(x=>x.name.toLowerCase());
+    if(!selList.includes(o.name.toLowerCase())) return false;
   }} else if(state.subKind.startsWith("area:")){{
     const targetArea = state.subKind.slice(5);
     if(o.area !== targetArea) return false;
@@ -1748,6 +1882,50 @@ function handleStarClick(e){{
 }}
 document.getElementById("grid").addEventListener("click", handleStarClick);
 document.getElementById("expiredGrid").addEventListener("click", handleStarClick);
+document.getElementById("nachoSelGrid").addEventListener("click", handleStarClick);
+
+let nachoSelOpen = true;
+document.getElementById("nachoSelToggle").addEventListener("click", ()=>{{
+  nachoSelOpen = !nachoSelOpen;
+  document.getElementById("nachoSelGrid").style.display = nachoSelOpen ? "grid" : "none";
+  document.getElementById("nachoSelToggle").setAttribute("aria-expanded", nachoSelOpen ? "true" : "false");
+  document.getElementById("nachoSelToggle").textContent = nachoSelOpen ? "Ocultar ▴" : "Mostrar ▾";
+}});
+
+function renderNachoSelection(){{
+  const box = document.getElementById("nachoSelectionSection");
+  const picks = NACHO_SELECTION[state.view];
+  const show = picks && picks.length && state.subKind==="all" && !state.q && state.area==="all" && state.scope==="all" && state.status==="all";
+  if(!show){{
+    box.style.display = "none";
+    return;
+  }}
+  box.style.display = "block";
+  document.getElementById("nachoSelHeading").textContent = state.view==="becas"
+    ? "Nacho Selection · Top 5 Becas y Pasantías"
+    : "Nacho Selection · Top 5 Prácticas";
+  document.getElementById("nachoSelGrid").style.display = nachoSelOpen ? "grid" : "none";
+  const byName = new Map(DATA.map(o=>[o.name.toLowerCase(), o]));
+  document.getElementById("nachoSelGrid").innerHTML = picks.map(p=>{{
+    const o = byName.get(p.name.toLowerCase());
+    if(!o) return "";
+    const b = badge(o);
+    return `<div class="nacho-pick">
+      <div class="nacho-pick-top">
+        <div>
+          <div class="nacho-pick-name">${{esc(o.name)}}</div>
+          <div class="nacho-pick-org">${{esc(o.org)}}</div>
+        </div>
+        <div class="badge ${{b.cls}}">${{esc(b.main)}}<small>${{esc(b.sub)}}</small></div>
+      </div>
+      <div class="nacho-pick-reason">${{esc(p.reason)}}</div>
+      <div class="nacho-pick-foot">
+        <a class="lnk apply" href="${{esc(o.apply)}}" target="_blank" rel="noopener">Postular / Info ↗</a>
+        <button class="star${{favs.has(o.id)?' on':''}}" data-id="${{esc(o.id)}}" title="Guardar en favoritos">★</button>
+      </div>
+    </div>`;
+  }}).join("");
+}}
 
 const expandedIds = new Set();
 
@@ -1809,6 +1987,7 @@ function buildCounters(list){{
 function render(){{
   updateNavCounts();
   buildTabs();
+  renderNachoSelection();
   const matched = DATA.filter(match);
   const activeList = matched.filter(o=>!o._isExpired);
   const expiredList = matched.filter(o=>o._isExpired);
