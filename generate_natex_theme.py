@@ -49,16 +49,42 @@ html_content = f"""<!doctype html>
     --yellow: #fbbf24;
   }}
   * {{ box-sizing:border-box }}
+  html, body {{
+    max-width: 100%;
+    overflow-x: clip;
+  }}
   body {{
-    margin:0;
+    margin: 0;
     background: radial-gradient(1100px 550px at 65% -5%, #241c18 0%, var(--bg) 60%);
     color: var(--txt);
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
     line-height: 1.5;
-    padding: 0 18px 80px;
+    padding: 0 clamp(12px, 3vw, 28px) 80px;
     -webkit-font-smoothing: antialiased;
   }}
-  .wrap {{ max-width: 1180px; margin: 0 auto }}
+  .wrap {{
+    width: 100%;
+    max-width: 1360px;
+    min-width: 0;
+    margin: 0 auto;
+  }}
+
+  /* Protección min-width: 0 y wrap de textos/URLs largas */
+  .header-brand-wrap > div,
+  .nav-btn,
+  .nav-txt,
+  .card,
+  .card-expired,
+  .card-top > div:first-child,
+  .natex-feat,
+  .natex-feat > div:last-child {{
+    min-width: 0;
+  }}
+  .inst, .pi, .desc, .fund, .req, .note, .sub,
+  .natex-feat-desc, .modal p, .modal li {{
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }}
   
   /* Header NaTex Style */
   header {{ padding: 28px 0 14px }}
@@ -214,9 +240,14 @@ html_content = f"""<!doctype html>
     align-items: center;
     gap: 12px;
     text-align: left;
-    transition: all .18s ease;
+    transition: border-color .06s ease, background .06s ease, box-shadow .06s ease, transform .12s ease;
+    outline: none;
     position: relative;
     overflow: hidden;
+  }}
+  .nav-btn:focus-visible {{
+    outline: 2px solid var(--cyan);
+    outline-offset: 2px;
   }}
   .nav-btn:hover {{
     border-color: var(--border2);
@@ -330,6 +361,8 @@ html_content = f"""<!doctype html>
   .search-row {{ display:flex; gap: 8px }}
   .search {{
     flex: 1;
+    min-width: 0;
+    max-width: 100%;
     background: var(--card);
     border: 1px solid var(--border);
     border-radius: 12px;
@@ -344,6 +377,8 @@ html_content = f"""<!doctype html>
     box-shadow: 0 0 10px var(--accent-glow);
   }}
   .area-select {{
+    min-width: 0;
+    max-width: 100%;
     background: var(--card);
     border: 1px solid var(--border);
     border-radius: 12px;
@@ -384,7 +419,7 @@ html_content = f"""<!doctype html>
   .sep {{ width: 1px; background: var(--border); align-self: stretch; margin: 2px 4px }}
   
   /* Grid & Cards */
-  .grid {{ display:grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 16px; margin-top: 10px }}
+  .grid {{ display:grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr)); gap: 16px; margin-top: 10px }}
   .card {{
     background: linear-gradient(180deg, var(--card2), var(--card));
     border: 1px solid var(--border);
@@ -449,7 +484,23 @@ html_content = f"""<!doctype html>
   .tag.t-desc {{ color: #34d399; border-color: rgba(52, 211, 153, 0.3) }}
   .tag.area {{ color: #ffa26b; font-weight: 700; border-color: rgba(255, 162, 107, 0.25) }}
   
-  .desc {{ font-size: .86rem; color: #d6d9e0; line-height: 1.42 }}
+  /* Descripción truncada a 3 líneas por defecto */
+  .desc {{
+    font-size: .86rem;
+    color: #d6d9e0;
+    line-height: 1.42;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }}
+  .card.is-expanded .desc {{
+    display: block;
+    -webkit-line-clamp: unset;
+    overflow: visible;
+  }}
+
+  /* Financiamiento compacto (máx. 2 líneas colapsado; el clamp va en .fund-txt) */
   .fund {{
     font-size: .8rem;
     color: var(--green);
@@ -457,13 +508,60 @@ html_content = f"""<!doctype html>
     border: 1px solid rgba(46, 204, 113, 0.2);
     padding: 6px 10px;
     border-radius: 8px;
+    line-height: 1.35;
   }}
+  .fund-txt {{
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }}
+  .card.is-expanded .fund-txt {{
+    display: block;
+    -webkit-line-clamp: unset;
+    overflow: visible;
+  }}
+
+  /* Contenedor colapsable para requisitos y notas */
+  .card-details {{
+    display: none;
+    flex-direction: column;
+    gap: 6px;
+    padding-top: 2px;
+  }}
+  .card.is-expanded .card-details {{
+    display: flex;
+  }}
+
   .req {{ font-size: .78rem; color: var(--muted); line-height: 1.35 }}
   .req b {{ color: var(--txt); font-weight: 600 }}
-  .note {{ font-size: .76rem; color: var(--faint); font-style: italic }}
-  
-  /* Links & CTAs */
-  .links {{ display:flex; gap: 7px; margin-top: auto; padding-top: 8px; align-items:center }}
+  .note {{ font-size: .76rem; color: var(--faint); font-style: italic; line-height: 1.35 }}
+
+  /* Botón Ver más / Ver menos */
+  .btn-more {{
+    align-self: flex-start;
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    font-size: .73rem;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: color .15s ease, border-color .15s ease, background .15s ease;
+  }}
+  .btn-more:hover {{
+    color: var(--txt);
+    border-color: var(--border2);
+    background: rgba(255, 255, 255, 0.04);
+  }}
+  .card.is-expanded .btn-more {{
+    color: var(--accent);
+    border-color: rgba(255, 107, 53, 0.35);
+  }}
+
+  /* Links & CTAs siempre alineados al fondo de la tarjeta */
+  .links {{ display:flex; flex-wrap:wrap; gap: 7px; margin-top: auto; padding-top: 8px; align-items:center }}
   .lnk {{
     text-decoration: none;
     font-size: .79rem;
@@ -598,7 +696,7 @@ html_content = f"""<!doctype html>
   }}
   .natex-grid {{
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
     gap: 16px;
     margin-bottom: 30px;
   }}
@@ -656,6 +754,10 @@ html_content = f"""<!doctype html>
     transition: all 0.2s ease;
     display: inline-flex;
     align-items: center;
+    justify-content: center;
+    text-align: center;
+    white-space: normal;
+    max-width: 100%;
     gap: 9px;
   }}
   .btn-natex-cta:hover {{
@@ -674,6 +776,10 @@ html_content = f"""<!doctype html>
     transition: all 0.2s ease;
     display: inline-flex;
     align-items: center;
+    justify-content: center;
+    text-align: center;
+    white-space: normal;
+    max-width: 100%;
     gap: 8px;
   }}
   .btn-natex-sub:hover {{
@@ -789,7 +895,7 @@ html_content = f"""<!doctype html>
   }}
   .expired-grid {{
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr));
     gap: 12px;
     margin-top: 12px;
   }}
@@ -850,15 +956,251 @@ html_content = f"""<!doctype html>
     .main-nav {{ grid-template-columns: repeat(2, 1fr) }}
   }}
   @media (max-width: 680px) {{
-    .main-nav {{ grid-template-columns: 1fr }}
-    .search-row {{ flex-direction: column }}
-    .header-top {{ flex-direction: column; gap: 12px }}
-    .header-brand-wrap {{ gap: 12px; min-width: 0 }}
-    .header-fox-avatar {{ width: 36px; height: 36px }}
-    .top-actions {{ width: 100%; justify-content: flex-start }}
-    .grid, .expired-grid {{ grid-template-columns: 1fr }}
-    .natex-page-card {{ padding: 22px 16px }}
-    footer {{ flex-direction: column; text-align:center }}
+    body {{
+      padding: 0 12px 64px;
+    }}
+
+    /* 1. Header compacto */
+    header {{
+      padding: 16px 0 10px;
+    }}
+    .header-top {{
+      flex-direction: column;
+      gap: 10px;
+    }}
+    .header-brand-wrap {{
+      width: 100%;
+      gap: 10px;
+      min-width: 0;
+      align-items: center;
+    }}
+    .header-fox-avatar {{
+      width: 34px;
+      height: 34px;
+    }}
+    .badges-row {{
+      gap: 6px;
+      margin-bottom: 4px;
+    }}
+    .brand-badge,
+    .update-badge {{
+      font-size: .68rem;
+      padding: 3px 9px;
+    }}
+    h1 {{
+      font-size: 1.5rem;
+      margin-bottom: 3px;
+    }}
+    .sub {{
+      display: none;
+    }}
+    .top-actions {{
+      width: 100%;
+      gap: 8px;
+    }}
+    .btn-top {{
+      flex: 1;
+      justify-content: center;
+      padding: 8px 10px;
+      font-size: .76rem;
+      min-height: 38px;
+    }}
+
+    /* 2. Barra de 4 ventanas en grid 2x2 compacto */
+    .main-nav {{
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      margin: 12px 0 10px;
+    }}
+    .nav-btn {{
+      padding: 10px 10px;
+      gap: 9px;
+      border-radius: 12px;
+      min-height: 54px;
+    }}
+    .nav-icon {{
+      font-size: 1.2rem;
+    }}
+    .fox-icon-nav {{
+      width: 22px;
+      height: 22px;
+    }}
+    .nav-title {{
+      font-size: .8rem;
+      line-height: 1.18;
+    }}
+    .nav-sub {{
+      font-size: .67rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }}
+
+    /* 3. Tabs, contadores y filtros con scroll horizontal contenido */
+    .tabs,
+    .counters {{
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+      max-width: 100%;
+      gap: 7px;
+      padding-bottom: 2px;
+    }}
+    .filters {{
+      flex-direction: column;
+      align-items: stretch;
+      gap: 8px;
+      overflow-x: visible;
+      max-width: 100%;
+    }}
+    .tabs::-webkit-scrollbar,
+    .counters::-webkit-scrollbar,
+    .fgroup::-webkit-scrollbar {{
+      display: none;
+    }}
+    .tab {{
+      flex: 0 0 auto;
+      padding: 8px 12px;
+      border-radius: 10px;
+      gap: 8px;
+    }}
+    .tab .n {{ font-size: 1rem; }}
+    .tab .l {{ font-size: .76rem; white-space: nowrap; }}
+    .counter {{
+      flex: 0 0 auto;
+      white-space: nowrap;
+      font-size: .72rem;
+      padding: 4px 10px;
+    }}
+    .fgroup {{
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+      max-width: 100%;
+      gap: 6px;
+    }}
+    .sep {{
+      display: none;
+    }}
+    .chip {{
+      flex: 0 0 auto;
+      white-space: nowrap;
+      min-height: 36px;
+      display: inline-flex;
+      align-items: center;
+      padding: 5px 12px;
+    }}
+
+    /* Evitar que sticky tape media pantalla en móvil */
+    .controls {{
+      position: static;
+      padding: 8px 0 10px;
+    }}
+    .search-row {{
+      flex-direction: column;
+      gap: 8px;
+    }}
+    .search {{
+      width: 100%;
+      padding: 11px 14px;
+      font-size: .9rem;
+    }}
+    .area-select {{
+      width: 100%;
+      height: 44px;
+      min-height: 44px;
+      padding: 0 34px 0 12px;
+      line-height: normal;
+    }}
+
+    /* 4. Tarjetas 1 columna limpias y botones cómodos para el pulgar */
+    .grid,
+    .expired-grid,
+    .natex-grid {{
+      grid-template-columns: minmax(0, 1fr);
+      gap: 12px;
+    }}
+    .card {{
+      padding: 15px 14px;
+      border-radius: 14px;
+      gap: 9px;
+    }}
+    .card:not(.is-expanded) .tag-sec {{ display: none; }}
+    .card:not(.is-expanded) .note {{ display: none; }}
+    .btn-more {{
+      width: 100%;
+      min-height: 40px;
+      padding: 8px 14px;
+      font-size: .8rem;
+      text-align: center;
+    }}
+    .links {{
+      flex-wrap: nowrap;
+      gap: 6px;
+    }}
+    .lnk {{
+      min-height: 44px;
+      padding: 8px 10px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: .78rem;
+      white-space: nowrap;
+    }}
+    .lnk.apply {{
+      flex: 1 1 0;
+      min-width: 0;
+    }}
+    .lnk.src,
+    .lnk.cal {{
+      flex: 0 0 auto;
+    }}
+    .star {{
+      width: 44px;
+      height: 44px;
+      flex-shrink: 0;
+    }}
+
+    /* Vista NaTex móvil */
+    .natex-page-card {{
+      padding: 20px 14px;
+      border-radius: 16px;
+    }}
+    .natex-hero h2 {{
+      font-size: 1.65rem;
+    }}
+    .fox-icon-hero {{
+      width: 34px;
+      height: 34px;
+      vertical-align: -7px;
+    }}
+    .btn-natex-cta,
+    .btn-natex-sub {{
+      width: 100%;
+      padding: 12px 16px;
+      font-size: .9rem;
+    }}
+
+    footer {{
+      flex-direction: column;
+      text-align: center;
+    }}
+  }}
+
+  /* Ajuste fino para pantallas muy estrechas (360px) */
+  @media (max-width: 380px) {{
+    .nav-btn {{
+      padding: 9px 8px;
+      gap: 7px;
+    }}
+    .nav-title {{
+      font-size: .75rem;
+    }}
+    .nav-sub {{
+      display: none;
+    }}
   }}
 </style>
 </head>
@@ -1137,9 +1479,10 @@ function updateNavCounts(){{
   const nPrac = DATA.filter(o=>belongsToView(o, "practicas")).length;
   const nBeca = DATA.filter(o=>belongsToView(o, "becas")).length;
   const nDesc = DATA.filter(o=>belongsToView(o, "descuentos")).length;
-  document.getElementById("navCountPracticas").textContent = `${{nPrac}} lugares (Industrial / Profesional)`;
-  document.getElementById("navCountBecas").textContent = `${{nBeca}} programas y fondos`;
-  document.getElementById("navCountDesc").textContent = `${{nDesc}} beneficios (@usm.cl y más)`;
+  const isMob = window.innerWidth <= 680;
+  document.getElementById("navCountPracticas").textContent = isMob ? `${{nPrac}} lugares` : `${{nPrac}} lugares (Industrial / Profesional)`;
+  document.getElementById("navCountBecas").textContent = isMob ? `${{nBeca}} becas/fondos` : `${{nBeca}} programas y fondos`;
+  document.getElementById("navCountDesc").textContent = isMob ? `${{nDesc}} beneficios` : `${{nDesc}} beneficios (@usm.cl y más)`;
 }}
 
 function buildTabs(){{
@@ -1314,8 +1657,18 @@ function card(o){{
 
     const kt = (o.kind || []).map(k=>`<span class="tag t-${{k}}">${{KIND[k]||k}}</span>`).join("");
     const gcal = getGCalUrl(o);
-    
-    return `<div class="card k-${{mainKind}}${{favs.has(o.id)?' fav':''}}">
+
+    const descTxt = o.desc || "";
+    const fundTxt = o.fund || "";
+    const reqTxt = (o.req || "").trim();
+    const noteTxt = (o.note || "").trim();
+
+    const hasRealReq = reqTxt !== "" && reqTxt.toLowerCase() !== "no informados";
+    const hasDetails = Boolean(reqTxt || noteTxt);
+    const needsExpand = hasRealReq || Boolean(noteTxt) || descTxt.length > 140 || fundTxt.length > 85;
+    const isExp = expandedIds.has(o.id);
+
+    return `<div class="card k-${{mainKind}}${{favs.has(o.id)?' fav':''}}${{isExp?' is-expanded':''}}" data-id="${{esc(o.id)}}">
       <div class="card-top">
         <div>
           <div class="inst">${{esc(o.name)}}</div>
@@ -1326,13 +1679,16 @@ function card(o){{
       <div class="tags">
         ${{kt}}
         <span class="tag area">${{esc(o.area)}}</span>
-        <span class="tag">📍 ${{esc(o.city)}}</span>
-        <span class="tag">${{esc(o.scope)}}</span>
+        <span class="tag tag-sec">📍 ${{esc(o.city)}}</span>
+        <span class="tag tag-sec">${{esc(o.scope)}}</span>
       </div>
-      <div class="desc">${{esc(o.desc)}}</div>
-      <div class="fund">💰 ${{esc(o.fund)}}</div>
-      ${{o.req ? `<div class="req"><b>Requisitos:</b> ${{esc(o.req)}}</div>` : ""}}
-      ${{o.note ? `<div class="note">${{esc(o.note)}}</div>` : ""}}
+      <div class="desc">${{esc(descTxt)}}</div>
+      <div class="fund"><span class="fund-txt">💰 ${{esc(fundTxt)}}</span></div>
+      ${{hasDetails ? `<div class="card-details">
+        ${{reqTxt ? `<div class="req"><b>Requisitos:</b> ${{esc(reqTxt)}}</div>` : ""}}
+        ${{noteTxt ? `<div class="note">${{esc(noteTxt)}}</div>` : ""}}
+      </div>` : ""}}
+      ${{needsExpand ? `<button type="button" class="btn-more" aria-expanded="${{isExp ? 'true' : 'false'}}">${{isExp ? 'Ver menos ▴' : 'Ver más ▾'}}</button>` : ""}}
       <div class="links">
         ${{o.kind && o.kind.includes("desc") ? `
           <a class="lnk apply" href="${{esc(o.apply)}}" target="_blank" rel="noopener">LINK ↗</a>
@@ -1392,6 +1748,27 @@ function handleStarClick(e){{
 }}
 document.getElementById("grid").addEventListener("click", handleStarClick);
 document.getElementById("expiredGrid").addEventListener("click", handleStarClick);
+
+const expandedIds = new Set();
+
+function handleMoreClick(e){{
+  const btn = e.target.closest(".btn-more");
+  if(!btn) return;
+  const cardEl = btn.closest(".card, .card-expired");
+  if(!cardEl) return;
+
+  const isExpanded = cardEl.classList.toggle("is-expanded");
+  const id = cardEl.dataset.id;
+  if(id) {{
+    isExpanded ? expandedIds.add(id) : expandedIds.delete(id);
+  }}
+
+  btn.setAttribute("aria-expanded", isExpanded ? "true" : "false");
+  btn.textContent = isExpanded ? "Ver menos ▴" : "Ver más ▾";
+}}
+
+document.getElementById("grid").addEventListener("click", handleMoreClick);
+document.getElementById("expiredGrid").addEventListener("click", handleMoreClick);
 
 let expiredOpen = false;
 document.getElementById("expiredToggle").addEventListener("click", ()=>{{
