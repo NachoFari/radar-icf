@@ -61,20 +61,49 @@ html_content = f"""<!doctype html>
   .wrap {{ max-width: 1180px; margin: 0 auto }}
   
   /* Header NaTex Style */
-  header {{ padding: 28px 0 12px }}
+  header {{ padding: 28px 0 14px }}
   .header-top {{
     display: flex;
     justify-content: space-between;
     align-items: flex-start;
     flex-wrap: wrap;
+    gap: 16px;
+  }}
+  .header-brand-wrap {{
+    display: flex;
+    align-items: flex-start;
     gap: 14px;
+    flex: 1;
+    min-width: 260px;
+  }}
+  .header-avatar-link {{
+    display: inline-flex;
+    flex-shrink: 0;
+    border-radius: 50%;
+    margin-top: 2px;
+    text-decoration: none;
+  }}
+  .header-fox-avatar {{
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid rgba(255, 107, 53, 0.5);
+    box-shadow: 0 3px 14px rgba(255, 107, 53, 0.25);
+    background: var(--card2);
+    transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease;
+  }}
+  .header-avatar-link:hover .header-fox-avatar {{
+    transform: scale(1.06);
+    border-color: var(--accent2);
+    box-shadow: 0 4px 18px rgba(255, 107, 53, 0.42);
   }}
   .badges-row {{
     display: flex;
     flex-wrap: wrap;
     gap: 8px;
     align-items: center;
-    margin-bottom: 10px;
+    margin-bottom: 8px;
   }}
   .brand-badge {{
     display: inline-flex;
@@ -107,7 +136,7 @@ html_content = f"""<!doctype html>
     box-shadow: 0 0 8px var(--green);
   }}
   .fox-icon-mini {{ width: 15px; height: 15px; vertical-align: -2px; border-radius: 3px; display: inline-block }}
-  .fox-icon-btn {{ width: 18px; height: 18px; vertical-align: -3px; border-radius: 3px; display: inline-block }}
+  .fox-icon-btn {{ width: 18px; height: 18px; border-radius: 50%; object-fit: cover; display: inline-block; flex-shrink: 0 }}
   .fox-icon-nav {{ width: 26px; height: 26px; border-radius: 5px; flex-shrink: 0 }}
   .fox-icon-hero {{ width: 48px; height: 48px; vertical-align: -10px; margin-right: 10px; border-radius: 10px }}
 
@@ -125,7 +154,7 @@ html_content = f"""<!doctype html>
   }}
   .sub {{ color: var(--muted); font-size: .92rem; margin: 0; max-width: 740px }}
   
-  .top-actions {{ display:flex; gap: 8px; align-items:center; flex-wrap:wrap }}
+  .top-actions {{ display:flex; gap: 10px; align-items:center; flex-wrap:wrap }}
   .btn-top {{
     background: var(--card);
     border: 1px solid var(--border);
@@ -135,14 +164,27 @@ html_content = f"""<!doctype html>
     padding: 8px 14px;
     border-radius: 10px;
     cursor: pointer;
+    text-decoration: none;
     transition: all .15s ease;
     display: inline-flex;
     align-items: center;
-    gap: 6px;
+    gap: 7px;
   }}
   .btn-top:hover {{
     border-color: var(--accent);
     background: var(--card2);
+  }}
+  .btn-top.btn-fox {{
+    background: linear-gradient(135deg, rgba(255,107,53,0.16), var(--card));
+    border: 1px solid rgba(255,107,53,0.42);
+    color: #fff;
+    box-shadow: 0 2px 10px rgba(255,107,53,0.14);
+  }}
+  .btn-top.btn-fox:hover {{
+    border-color: var(--accent2);
+    background: linear-gradient(135deg, rgba(255,107,53,0.28), var(--card2));
+    transform: translateY(-1px);
+    box-shadow: 0 4px 14px rgba(255,107,53,0.28);
   }}
   .btn-top.btn-accent {{
     background: linear-gradient(135deg, #ff7a45 0%, #ff5224 100%);
@@ -714,14 +756,107 @@ html_content = f"""<!doctype html>
   .modal p, .modal li {{ font-size: .88rem; color: var(--muted); line-height: 1.55 }}
   .modal ul {{ padding-left: 20px; margin: 6px 0 }}
   
+  /* Expired Section ("Ya vencieron") */
+  .expired-section {{
+    margin-top: 22px;
+  }}
+  .expired-toggle {{
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    font-size: .8rem;
+    font-weight: 700;
+    padding: 6px 14px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: all .15s ease;
+  }}
+  .expired-toggle:hover {{
+    border-color: var(--border2);
+    color: var(--txt);
+    background: var(--card2);
+  }}
+  .expired-chevron {{
+    font-size: .78rem;
+    transition: transform .18s ease;
+    display: inline-block;
+  }}
+  .expired-toggle[aria-expanded="true"] .expired-chevron {{
+    transform: rotate(180deg);
+  }}
+  .expired-grid {{
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 12px;
+    margin-top: 12px;
+  }}
+  .card-expired {{
+    background: var(--bg2);
+    border: 1px dashed var(--border2);
+    border-radius: 12px;
+    padding: 13px 15px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    opacity: 0.76;
+    transition: opacity .15s ease, border-color .15s ease;
+  }}
+  .card-expired:hover {{
+    opacity: 0.96;
+    border-color: var(--faint);
+  }}
+  .card-expired .card-top {{
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 10px;
+  }}
+  .card-expired .inst {{
+    font-size: .92rem;
+    font-weight: 700;
+    color: var(--txt);
+  }}
+  .card-expired .pi {{
+    font-size: .76rem;
+    color: var(--muted);
+  }}
+  .expired-date-pill {{
+    flex-shrink: 0;
+    font-size: .7rem;
+    font-weight: 700;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: rgba(239, 68, 68, 0.12);
+    border: 1px solid rgba(239, 68, 68, 0.28);
+    color: #fca5a5;
+    white-space: nowrap;
+  }}
+  .card-expired .tags {{
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+  }}
+  .card-expired .links {{
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 2px;
+  }}
+
   @media (max-width: 900px) {{
     .main-nav {{ grid-template-columns: repeat(2, 1fr) }}
   }}
   @media (max-width: 680px) {{
     .main-nav {{ grid-template-columns: 1fr }}
     .search-row {{ flex-direction: column }}
-    .header-top {{ flex-direction: column }}
-    .grid {{ grid-template-columns: 1fr }}
+    .header-top {{ flex-direction: column; gap: 12px }}
+    .header-brand-wrap {{ gap: 12px; min-width: 0 }}
+    .header-fox-avatar {{ width: 36px; height: 36px }}
+    .top-actions {{ width: 100%; justify-content: flex-start }}
+    .grid, .expired-grid {{ grid-template-columns: 1fr }}
     .natex-page-card {{ padding: 22px 16px }}
     footer {{ flex-direction: column; text-align:center }}
   }}
@@ -731,15 +866,24 @@ html_content = f"""<!doctype html>
 <div class="wrap">
 <header>
   <div class="header-top">
-    <div>
-      <div class="badges-row">
-        <div class="brand-badge"><img src="assets/fox.png" class="fox-icon-mini" alt="fox"> Creado por NachoFari</div>
-        <div class="update-badge"><span class="pulse-dot"></span> Última actualización: {fecha_actualizacion}</div>
+    <div class="header-brand-wrap">
+      <a href="https://nachofari.github.io/" target="_blank" rel="noopener" class="header-avatar-link" title="Visitar Web NachoFari">
+        <img src="assets/fox-avatar.png" onerror="this.src='https://nachofari.github.io/assets/img/fox-avatar.png'" alt="NachoFari" class="header-fox-avatar">
+      </a>
+      <div>
+        <div class="badges-row">
+          <div class="brand-badge"><img src="assets/fox.png" class="fox-icon-mini" alt="fox"> Creado por NachoFari</div>
+          <div class="update-badge"><span class="pulse-dot"></span> Última actualización: {fecha_actualizacion}</div>
+        </div>
+        <h1>Radar <span class="q">ICF</span></h1>
+        <p class="sub" id="viewSubtitle">Directorio de prácticas industriales, prácticas profesionales, becas y beneficios estudiantiles para Ingeniería Civil Física / Ingeniería Física.</p>
       </div>
-      <h1>Radar <span class="q">ICF</span></h1>
-      <p class="sub" id="viewSubtitle">Directorio de prácticas industriales, prácticas profesionales, becas y beneficios estudiantiles para Ingeniería Civil Física / Ingeniería Física.</p>
     </div>
     <div class="top-actions">
+      <a href="https://nachofari.github.io/" target="_blank" rel="noopener" class="btn-top btn-fox">
+        <img src="assets/fox-avatar.png" onerror="this.src='https://nachofari.github.io/assets/img/fox-avatar.png'" alt="fox" class="fox-icon-btn">
+        Web NachoFari
+      </a>
       <button class="btn-top btn-accent" id="btnExport">📥 Exportar Favoritos</button>
     </div>
   </div>
@@ -801,6 +945,14 @@ html_content = f"""<!doctype html>
 
   <div class="grid" id="grid"></div>
   <div class="empty" id="empty">Sin resultados con los filtros actuales en esta ventana.</div>
+
+  <div class="expired-section" id="expiredSection" style="display:none">
+    <button type="button" class="expired-toggle" id="expiredToggle" aria-expanded="false">
+      <span id="expiredTitle">⏳ Ya vencieron (0)</span>
+      <span class="expired-chevron">▾</span>
+    </button>
+    <div class="expired-grid" id="expiredGrid" style="display:none"></div>
+  </div>
 
   <div class="disc" id="discRegular">
     <strong>💡 Tip de postulación:</strong> Haz clic en <b>📅</b> en cualquier oportunidad con fecha límite para agendar el recordatorio directo en tu Google Calendar. Marca con la estrella ⭐ las opciones que te interesen (se guardan de forma privada en tu navegador) y usa <b>Exportar Favoritos</b> para respaldar tu lista.
@@ -929,18 +1081,24 @@ const saveFavs = ()=>localStorage.setItem("radarFisica_favs", JSON.stringify([..
 
 DATA.forEach(o=>{{
   o.id = o.name;
-  if(o.deadline){{
+  if(o.status === "vencida"){{
+    o._isExpired = true;
+    if(o.deadline) o._expiredDeadline = o.deadline;
+    o.deadline = null;
+    o._days = null;
+  }} else if(o.deadline){{
     o._days = Math.ceil((new Date(o.deadline+"T23:59:59") - today)/864e5);
     if(o._days < 0){{
-      o.status = "reabre";
-      o.note = (o.note ? o.note+" " : "") + "(plazo cerrado)";
+      o._isExpired = true;
+      o._expiredDeadline = o.deadline;
+      o.status = "vencida";
       o.deadline = null;
       o._days = null;
     }}
   }}
 }});
 
-const order = {{abierta:0, permanente:1, reabre:2}};
+const order = {{abierta:0, permanente:1, reabre:2, vencida:3}};
 DATA.sort((a,b)=>{{
   // Keep NaTex Studio first inside discounts
   if(a.name.startsWith("NaTex")) return -1;
@@ -1192,12 +1350,54 @@ function card(o){{
   }}
 }}
 
-document.getElementById("grid").addEventListener("click", e=>{{
+function expiredCard(o){{
+  try {{
+    let closedLabel = "Plazo cerrado";
+    if(o._expiredDeadline){{
+      const dObj = new Date(o._expiredDeadline + "T12:00:00");
+      if(!isNaN(dObj.getTime())) closedLabel = "Cerró el " + fmt.format(dObj);
+    }}
+    const reopenUrl = o.apply || o.src || "#";
+    return `<div class="card-expired${{favs.has(o.id)?' fav':''}}">
+      <div class="card-top">
+        <div>
+          <div class="inst">${{esc(o.name)}}</div>
+          <div class="pi">${{esc(o.org)}}</div>
+        </div>
+        <span class="expired-date-pill">${{esc(closedLabel)}}</span>
+      </div>
+      <div class="tags">
+        <span class="tag area">${{esc(o.area)}}</span>
+        <span class="tag">📍 ${{esc(o.city)}}</span>
+        <span class="tag">${{esc(o.scope)}}</span>
+      </div>
+      <div class="links">
+        <a class="lnk src" href="${{esc(reopenUrl)}}" target="_blank" rel="noopener">Ver cuándo reabre ↗</a>
+        ${{o.src && o.src !== reopenUrl ? `<a class="lnk src" href="${{esc(o.src)}}" target="_blank" rel="noopener">Fuente</a>` : ""}}
+        <button class="star${{favs.has(o.id)?' on':''}}" data-id="${{esc(o.id)}}" title="Guardar en favoritos">★</button>
+      </div>
+    </div>`;
+  }} catch(err) {{
+    console.error("Error rendering expired card:", o, err);
+    return "";
+  }}
+}}
+
+function handleStarClick(e){{
   const s = e.target.closest(".star"); if(!s) return;
   const id = s.dataset.id;
   favs.has(id) ? favs.delete(id) : favs.add(id);
   saveFavs();
   render();
+}}
+document.getElementById("grid").addEventListener("click", handleStarClick);
+document.getElementById("expiredGrid").addEventListener("click", handleStarClick);
+
+let expiredOpen = false;
+document.getElementById("expiredToggle").addEventListener("click", ()=>{{
+  expiredOpen = !expiredOpen;
+  document.getElementById("expiredToggle").setAttribute("aria-expanded", expiredOpen ? "true" : "false");
+  document.getElementById("expiredGrid").style.display = expiredOpen ? "grid" : "none";
 }});
 
 function buildCounters(list){{
@@ -1232,10 +1432,24 @@ function buildCounters(list){{
 function render(){{
   updateNavCounts();
   buildTabs();
-  const list = DATA.filter(match);
-  buildCounters(list);
-  document.getElementById("grid").innerHTML = list.map(card).join("");
-  document.getElementById("empty").style.display = list.length ? "none" : "block";
+  const matched = DATA.filter(match);
+  const activeList = matched.filter(o=>!o._isExpired);
+  const expiredList = matched.filter(o=>o._isExpired);
+  buildCounters(activeList);
+  document.getElementById("grid").innerHTML = activeList.map(card).join("");
+  document.getElementById("empty").style.display = activeList.length ? "none" : "block";
+
+  const expSec = document.getElementById("expiredSection");
+  if(expiredList.length){{
+    expSec.style.display = "block";
+    document.getElementById("expiredTitle").textContent = `⏳ Ya vencieron (${{expiredList.length}})`;
+    document.getElementById("expiredGrid").innerHTML = expiredList.map(expiredCard).join("");
+    document.getElementById("expiredGrid").style.display = expiredOpen ? "grid" : "none";
+    document.getElementById("expiredToggle").setAttribute("aria-expanded", expiredOpen ? "true" : "false");
+  }} else {{
+    expSec.style.display = "none";
+    document.getElementById("expiredGrid").innerHTML = "";
+  }}
 }}
 
 document.getElementById("btnExport").addEventListener("click", ()=>{{
